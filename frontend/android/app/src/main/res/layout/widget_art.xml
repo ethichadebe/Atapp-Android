@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- The widget: today's 10 in turn, crossfading every few seconds. The slides
+     (widget_slide.xml) come from ArtSlidesService; the launcher animates them. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_root"
     android:layout_width="match_parent"
@@ -6,45 +8,25 @@
     android:background="@drawable/widget_bg"
     android:clipToOutline="true">
 
-    <ImageView
-        android:id="@+id/widget_picture"
+    <AdapterViewFlipper
+        android:id="@+id/widget_flipper"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:contentDescription="@string/widget_description"
-        android:scaleType="centerCrop" />
+        android:animateFirstView="false"
+        android:autoStart="true"
+        android:flipInterval="@integer/widget_slide_ms"
+        android:inAnimation="@animator/slide_in"
+        android:loopViews="true"
+        android:outAnimation="@animator/slide_out" />
 
-    <LinearLayout
+    <!-- Before the first set has loaded. -->
+    <TextView
+        android:id="@+id/widget_empty"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_gravity="bottom"
-        android:background="@drawable/widget_scrim"
-        android:orientation="vertical"
-        android:paddingLeft="12dp"
-        android:paddingTop="20dp"
-        android:paddingRight="12dp"
-        android:paddingBottom="10dp">
-
-        <TextView
-            android:id="@+id/widget_title"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:ellipsize="end"
-            android:maxLines="2"
-            android:shadowColor="#80000000"
-            android:shadowRadius="2"
-            android:textColor="#FFFFFF"
-            android:textSize="14sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/widget_artist"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:ellipsize="end"
-            android:maxLines="1"
-            android:shadowColor="#80000000"
-            android:shadowRadius="2"
-            android:textColor="#E6FFFFFF"
-            android:textSize="12sp" />
-    </LinearLayout>
+        android:layout_height="match_parent"
+        android:gravity="center"
+        android:text="@string/widget_loading"
+        android:textColor="#4D3D38"
+        android:textSize="16sp"
+        android:textStyle="bold" />
 </FrameLayout>

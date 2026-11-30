@@ -173,6 +173,12 @@
                 android:resource="@xml/art_widget" />
         </receiver>
 
+        <!-- The widget's slides. -->
+        <service
+            android:name=".ArtSlidesService"
+            android:exported="false"
+            android:permission="android.permission.BIND_REMOTEVIEWS" />
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"

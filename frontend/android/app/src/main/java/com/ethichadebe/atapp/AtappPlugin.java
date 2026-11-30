@@ -14,17 +14,25 @@ import java.util.concurrent.Executors;
 import org.json.JSONException;
 
 /**
- * What the React app asks of Android (frontend/src/native.ts):
+ * What the React app asks of Android, and hears from it (frontend/src/native.ts):
  *
  * - config(): the server the app talks to, set when the app is built.
  * - setDancer({id}): the dancer who just danced becomes the launcher icon.
  * - saveImages({urls}): keep today's images on the phone for offline use;
  *   resolves with {files: {url: path}} for the ones saved.
+ * - "openArt" event, {objectId}: a widget slide or the notification was tapped;
+ *   show that artwork. Kept until the app is listening, for a cold start.
  */
 @CapacitorPlugin(name = "Atapp")
 public class AtappPlugin extends Plugin {
 
     private final ExecutorService downloads = Executors.newSingleThreadExecutor();
+
+    void openArt(int objectId) {
+        JSObject data = new JSObject();
+        data.put("objectId", objectId);
+        notifyListeners("openArt", data, true);
+    }
 
     @PluginMethod
     public void config(PluginCall call) {

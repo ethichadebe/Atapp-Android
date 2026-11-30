@@ -10,8 +10,8 @@ existing Play listing.
 | | Where |
 | --- | --- |
 | **Launcher icon follows the dancer.** Whoever danced on the opening screen becomes the app's icon. Android only picks from icons shipped in the app, so there is one launcher entry per dancer (`activity-alias` in `AndroidManifest.xml`) and one is on at a time. It switches when the app goes to the background, never while open. | `IconSwitcher.java`; icons from `tools/android/launcher_icons.py` |
-| **Morning notification** with the art of the day, at 8:00 phone time, once a day. Android 13+ asks permission once; it can be turned off in the phone's settings. | `Daily.java`, `DailyWorker.java` |
-| **Home-screen widget**: today's art of the day with its title and artist; tap to open. Refreshed each morning and whenever the app opens. | `ArtWidget.java`, `res/layout/widget_art.xml` |
+| **Morning notification** with the art of the day, at 8:00 phone time, once a day; tap to open on it. Android 13+ asks permission once; it can be turned off in the phone's settings. | `Daily.java`, `DailyWorker.java` |
+| **Home-screen widget**: a square slideshow of today's 10, each in a border of its own colour (the background the app shows behind it, dark or light like the phone), crossfading every 6 seconds. The launcher runs the slideshow, so it costs no battery from the app. Tap a slide to open the app on that artwork. Refreshed each morning and whenever the app opens. | `ArtWidget.java`, `ArtSlidesService.java`, `WidgetSet.java`, `res/layout/widget_*.xml`, `res/animator/` |
 | **Offline**: today's 10 and their pictures are kept on the phone; with no connection the app shows the last set it saved. | `frontend/src/native.ts`, `ImageCache.java` |
 | Back closes the open sheet before leaving the app; the app draws under the status bar. | `Sheet.tsx`, `native.ts` |
 

@@ -1,4 +1,4 @@
-import { Capacitor, registerPlugin } from "@capacitor/core";
+import { Capacitor, registerPlugin, type PluginListenerHandle } from "@capacitor/core";
 import { Preferences } from "@capacitor/preferences";
 import { SplashScreen } from "@capacitor/splash-screen";
 import { StatusBar, Style } from "@capacitor/status-bar";
@@ -11,6 +11,7 @@ interface AtappPlugin {
   config(): Promise<{ apiBase: string }>;
   setDancer(options: { id: string }): Promise<void>;
   saveImages(options: { urls: string[] }): Promise<{ files: Record<string, string> }>;
+  addListener(event: "openArt", listener: (e: { objectId: number }) => void): Promise<PluginListenerHandle>;
 }
 
 const Atapp = registerPlugin<AtappPlugin>("Atapp");
@@ -48,6 +49,19 @@ export function startApp(): void {
 /** The dancer on the opening screen becomes the app's launcher icon. */
 export function setLauncherDancer(id: string): void {
   if (inApp) Atapp.setDancer({ id }).catch(() => {});
+}
+
+/**
+ * A widget slide or the morning notification was tapped: show that artwork.
+ * A tap that started the app is held by Android until this is listening.
+ * Returns a function that stops listening.
+ */
+export function onOpenArt(open: (objectId: number) => void): () => void {
+  if (!inApp) return () => {};
+  const handle = Atapp.addListener("openArt", (e) => open(e.objectId));
+  return () => {
+    void handle.then((h) => h.remove());
+  };
 }
 
 // ── Offline ─────────────────────────────────────────────────────────────────

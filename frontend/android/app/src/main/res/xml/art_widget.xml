@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Updated by the app's daily work (Daily.java), not on a timer of its own. -->
+<!-- A square slideshow of today's 10. Updated by the app's daily work
+     (Daily.java), not on a timer of its own; the launcher runs the slideshow. -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
     android:description="@string/widget_description"
     android:initialLayout="@layout/widget_art"

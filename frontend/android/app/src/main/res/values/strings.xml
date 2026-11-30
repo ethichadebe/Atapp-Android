@@ -7,6 +7,6 @@
     <string name="notification_title">Today\'s art is here</string>
     <string name="notification_channel">Art of the day</string>
     <string name="notification_channel_description">A morning note with the day\'s artwork.</string>
-    <string name="widget_description">Today\'s art of the day</string>
+    <string name="widget_description">A slideshow of today\'s art</string>
     <string name="widget_loading">Today\'s art</string>
 </resources>

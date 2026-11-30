@@ -1,12 +1,14 @@
 package com.ethichadebe.atapp;
 
 import android.Manifest;
+import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Bundle;
 import androidx.core.content.ContextCompat;
 import com.getcapacitor.BridgeActivity;
+import com.getcapacitor.PluginHandle;
 
 /**
  * The app: the website's React app in a WebView (Capacitor), plus what only an
@@ -14,6 +16,9 @@ import com.getcapacitor.BridgeActivity;
  * notification with the art of the day, a home-screen widget.
  */
 public class MainActivity extends BridgeActivity {
+
+    /** Set by the widget's slides and the notification: the artwork to open on. */
+    static final String EXTRA_OBJECT_ID = "com.ethichadebe.atapp.OBJECT_ID";
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -23,6 +28,22 @@ public class MainActivity extends BridgeActivity {
         Daily.schedule(this);
         Daily.refreshNow(this);
         askForNotificationsOnce();
+        openArtFrom(getIntent());
+    }
+
+    /** The app was already open: a widget or notification tap arrives here. */
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        openArtFrom(intent);
+    }
+
+    private void openArtFrom(Intent intent) {
+        int objectId = intent == null ? -1 : intent.getIntExtra(EXTRA_OBJECT_ID, -1);
+        if (objectId <= 0) return;
+        intent.removeExtra(EXTRA_OBJECT_ID);
+        PluginHandle handle = getBridge().getPlugin("Atapp");
+        if (handle != null) ((AtappPlugin) handle.getInstance()).openArt(objectId);
     }
 
     @Override
