@@ -35,21 +35,24 @@ final class WidgetSet {
         final int objectId;
         final String title;
         final String artist;
-        /** The artwork's darkest and brightest colours, as the app uses them. */
+        /** The artwork's darkest and brightest colours, made readable, as the app has them. */
         final int dark;
         final int light;
+        /** The artwork's main colours, which the app pairs at random (ColourPicker). */
+        final List<Integer> palette;
         final File picture;
 
-        Slide(int objectId, String title, String artist, int dark, int light, File picture) {
+        Slide(int objectId, String title, String artist, int dark, int light, List<Integer> palette, File picture) {
             this.objectId = objectId;
             this.title = title;
             this.artist = artist;
             this.dark = dark;
             this.light = light;
+            this.palette = Collections.unmodifiableList(palette);
             this.picture = picture;
         }
 
-        /** The frame's colour: the page's background in the app, dark or light like the phone. */
+        /** The fixed frame colour, when no pair contrasts: darkest at night, brightest by day. */
         int frame(boolean night) {
             return night ? dark : light;
         }
@@ -87,12 +90,19 @@ final class WidgetSet {
             JSONObject a = artworks.getJSONObject(i);
             int id = a.getInt("objectId");
             JSONObject colours = a.optJSONObject("colours");
+            List<Integer> palette = new ArrayList<>();
+            JSONArray main = colours == null ? null : colours.optJSONArray("palette");
+            for (int k = 0; main != null && k < main.length(); k++) {
+                int c = colour(main.optString(k), 0);
+                if (c != 0) palette.add(c);
+            }
             slides.add(new Slide(
                 id,
                 a.getString("title"),
                 a.isNull("artist") ? "" : a.optString("artist", ""),
                 colours == null ? FALLBACK_DARK : colour(colours.optString("dark"), FALLBACK_DARK),
                 colours == null ? FALLBACK_LIGHT : colour(colours.optString("light"), FALLBACK_LIGHT),
+                palette,
                 new File(dir, id + ".jpg")));
         }
         return new WidgetSet(body.getString("date"), slides);

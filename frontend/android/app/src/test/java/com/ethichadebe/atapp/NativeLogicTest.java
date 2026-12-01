@@ -24,6 +24,14 @@ public class NativeLogicTest {
     }
 
     @Test
+    public void theNewDayRefreshIsJustAfterMidnightUtc() {
+        Calendar utc = Calendar.getInstance(TimeZone.getTimeZone("UTC"));
+        utc.set(2026, Calendar.DECEMBER, 1, 23, 0, 0);
+        utc.set(Calendar.MILLISECOND, 0);
+        assertEquals(65 * 60 * 1000L, Daily.millisUntil(0, 5, utc));
+    }
+
+    @Test
     public void theMorningRunIsTomorrowOncePastEight() {
         assertEquals(23 * 60 * 60 * 1000L, Daily.millisUntil(8, at(9, 0)));
         assertEquals(24 * 60 * 60 * 1000L, Daily.millisUntil(8, at(8, 0)));
@@ -32,7 +40,7 @@ public class NativeLogicTest {
     private static final String DAILY = "{\"date\":\"2026-11-30\",\"artworks\":["
         + "{\"objectId\":26000,\"title\":\"Antony Thouret\",\"artist\":\"Honoré Daumier\","
         + "\"image\":{\"sizes\":[{\"width\":480,\"url\":\"https://img/480\"},{\"width\":800,\"url\":\"https://img/800\"}]},"
-        + "\"colours\":{\"dark\":\"#3a2f2a\",\"light\":\"#e8dfa0\",\"palette\":[]}},"
+        + "\"colours\":{\"dark\":\"#3a2f2a\",\"light\":\"#e8dfa0\",\"palette\":[\"#9c733b\",\"nope\"]}},"
         + "{\"objectId\":7,\"title\":\"Untitled\",\"artist\":null,\"image\":{\"sizes\":[]},\"colours\":null}]}";
 
     @Test
@@ -46,6 +54,8 @@ public class NativeLogicTest {
         assertEquals("Honoré Daumier", first.artist);
         assertEquals(new File("w", "26000.jpg"), first.picture);
         assertEquals("", set.slides.get(1).artist);
+        assertEquals(java.util.Collections.singletonList(0xFF9C733B), first.palette); // bad entries skipped
+        assertTrue(set.slides.get(1).palette.isEmpty());
     }
 
     @Test

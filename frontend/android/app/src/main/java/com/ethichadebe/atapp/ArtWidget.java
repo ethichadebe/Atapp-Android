@@ -64,6 +64,9 @@ public class ArtWidget extends AppWidgetProvider {
         if (longest <= 0) return null;
         BitmapFactory.Options opts = new BitmapFactory.Options();
         opts.inSampleSize = Math.max(1, Integer.highestOneBit(longest / max));
+        // Half the memory of full colour, and no visible difference at widget size:
+        // the launcher holds the slideshow's slides.
+        opts.inPreferredConfig = Bitmap.Config.RGB_565;
         Bitmap b = BitmapFactory.decodeFile(file.getPath(), opts);
         if (b == null) return null;
         float scale = Math.min(1f, (float) max / Math.max(b.getWidth(), b.getHeight()));

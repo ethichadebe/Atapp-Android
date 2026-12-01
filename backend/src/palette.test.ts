@@ -83,13 +83,21 @@ describe("palette", () => {
     expect(p.main).toEqual(["#c81e1e", "#1e1ec8", "#f0e6a0"]);
   });
 
-  it("keeps distinct colours, not eight shades of the same paper, and no specks", () => {
-    const px = bands(50, 200, [
-      ...Array.from({ length: 6 }, (_, i) => ({ rgb: [214 + i * 3, 200 + i * 3, 170 + i * 3] as Rgb, share: 0.15 })),
-      { rgb: [90, 70, 50], share: 0.095 }, // the ink
-      { rgb: [30, 90, 200], share: 0.005 }, // a speck
+  it("keeps a print's thin ink lines as one of its colours", () => {
+    const px = bands(50, 1000, [
+      { rgb: [236, 226, 200], share: 0.995 }, // paper
+      { rgb: [60, 52, 44], share: 0.005 }, // fine ink lines
     ]);
-    const p = paletteFromPixels(px, 50, 200)!;
+    expect(paletteFromPixels(px, 50, 1000)!.main).toEqual(["#ece2c8", "#3c342c"]);
+  });
+
+  it("keeps distinct colours, not eight shades of the same paper, and no specks", () => {
+    const px = bands(50, 1000, [
+      ...Array.from({ length: 6 }, (_, i) => ({ rgb: [214 + i, 200 + i, 170 + i] as Rgb, share: 0.15 })),
+      { rgb: [90, 70, 50], share: 0.097 }, // the ink
+      { rgb: [30, 90, 200], share: 0.003 }, // a speck
+    ]);
+    const p = paletteFromPixels(px, 50, 1000)!;
     expect(p.main).toHaveLength(2);
     expect(hue(p.main[1])).toBe("red"); // brown ink, after the paper
     expect(p.main.some((c) => hue(c) === "blue")).toBe(false);

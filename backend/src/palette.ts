@@ -138,8 +138,13 @@ export function swatches(rgba: Uint8Array, width: number, height: number, limit 
 // common first, skipping any too close to one already taken, so a print gives
 // its paper, its ink and its tints rather than eight shades of paper. Specks
 // under MIN_SHARE of the picture are not the artwork's colour.
-const DISTINCT = 40; // RGB distance between two kept colours
-const MIN_SHARE = 0.01;
+//
+// Tuned on a day of real NGA art, mostly prints in paper tones: 14 apart and
+// 0.4% of the picture keep a print's ink lines and its paper's shades, about
+// 7 colours an artwork and 7–8 readable pairs per mode for the app to pick
+// from (40 and 1% gave 2.5 colours and 3 pairs).
+const DISTINCT = 14; // RGB distance between two kept colours
+const MIN_SHARE = 0.004;
 
 function distinctColours(rgba: Uint8Array, width: number, height: number): Swatch[] {
   const all = swatches(rgba, width, height, 512);

@@ -8,7 +8,6 @@ import android.os.Build;
 import android.os.Bundle;
 import androidx.core.content.ContextCompat;
 import com.getcapacitor.BridgeActivity;
-import com.getcapacitor.PluginHandle;
 
 /**
  * The app: the website's React app in a WebView (Capacitor), plus what only an
@@ -38,12 +37,18 @@ public class MainActivity extends BridgeActivity {
         openArtFrom(intent);
     }
 
+    /**
+     * Keep the tapped artwork until the React app takes it (AtappPlugin
+     * takeOpenArt), and tell the page there's one waiting. The page also asks
+     * when it starts and whenever the app comes back, so a tap is never lost
+     * to timing: a cold start, a page still loading, a paused WebView.
+     */
     private void openArtFrom(Intent intent) {
         int objectId = intent == null ? -1 : intent.getIntExtra(EXTRA_OBJECT_ID, -1);
         if (objectId <= 0) return;
         intent.removeExtra(EXTRA_OBJECT_ID);
-        PluginHandle handle = getBridge().getPlugin("Atapp");
-        if (handle != null) ((AtappPlugin) handle.getInstance()).openArt(objectId);
+        AtappPlugin.keepOpenArt(this, objectId);
+        if (getBridge() != null) getBridge().triggerWindowJSEvent("atappopenart");
     }
 
     @Override
