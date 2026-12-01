@@ -1,3 +1,4 @@
+import { App as NativeApp } from "@capacitor/app";
 import { Capacitor, registerPlugin } from "@capacitor/core";
 import { Preferences } from "@capacitor/preferences";
 import { SplashScreen } from "@capacitor/splash-screen";
@@ -11,6 +12,7 @@ interface AtappPlugin {
   config(): Promise<{ apiBase: string }>;
   setDancer(options: { id: string }): Promise<void>;
   saveImages(options: { urls: string[] }): Promise<{ files: Record<string, string> }>;
+  takeOpenArt(): Promise<{ objectId?: number }>;
 }
 
 const Atapp = registerPlugin<AtappPlugin>("Atapp");
@@ -48,6 +50,27 @@ export function startApp(): void {
 /** The dancer on the opening screen becomes the app's launcher icon. */
 export function setLauncherDancer(id: string): void {
   if (inApp) Atapp.setDancer({ id }).catch(() => {});
+}
+
+/**
+ * A widget slide or the morning notification was tapped: show that artwork.
+ * Android holds the tapped artwork until it's taken; this takes it now, when
+ * Android says one is waiting, and whenever the app comes back to the front.
+ * Returns a function that stops listening.
+ */
+export function onOpenArt(open: (objectId: number) => void): () => void {
+  if (!inApp) return () => {};
+  const take = () =>
+    void Atapp.takeOpenArt()
+      .then(({ objectId }) => objectId && open(objectId))
+      .catch(() => {});
+  take();
+  window.addEventListener("atappopenart", take);
+  const resume = NativeApp.addListener("resume", take);
+  return () => {
+    window.removeEventListener("atappopenart", take);
+    void resume.then((h) => h.remove());
+  };
 }
 
 // ── Offline ─────────────────────────────────────────────────────────────────

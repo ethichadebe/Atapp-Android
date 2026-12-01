@@ -3,7 +3,7 @@ import { fetchDaily, type Artwork } from "./api";
 import { randomTheme, themeFor } from "./colours";
 import { Splash } from "./splash/Splash";
 import { Sheet } from "./sheet/Sheet";
-import { displayImage } from "./native";
+import { displayImage, onOpenArt } from "./native";
 
 // The main screen, as the Android app's MainActivity drew it
 // (res/layout/activity_main.xml), reproduced from its screen recording:
@@ -137,6 +137,19 @@ function Gallery({ artworks, dark }: { artworks: Artwork[]; dark: boolean }) {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, []);
+
+  // In the Android app: a tap on a widget slide (or the notification) opens
+  // the app on that artwork.
+  useEffect(
+    () =>
+      onOpenArt((objectId) => {
+        const el = pager.current;
+        const i = artworks.findIndex((a) => a.objectId === objectId);
+        if (!el || i < 0) return;
+        requestAnimationFrame(() => el.scrollTo({ left: i * (el.clientWidth + GAP), behavior: "instant" }));
+      }),
+    [artworks],
+  );
 
   return (
     <div className="gallery">

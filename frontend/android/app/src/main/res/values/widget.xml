@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- How long each artwork shows, and how long the crossfade to the next takes. -->
+    <integer name="widget_slide_ms">6000</integer>
+    <integer name="widget_fade_ms">1000</integer>
+    <!-- The border in the artwork's own colour, round the square picture. -->
+    <dimen name="widget_border">8dp</dimen>
+</resources>

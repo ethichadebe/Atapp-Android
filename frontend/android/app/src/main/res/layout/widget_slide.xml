@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One slide: a square of the artwork in a border of its own colour (set by
+     ArtSlidesService), the background the app shows behind it. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/slide_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#4D3D38"
+    android:padding="@dimen/widget_border">
+
+    <ImageView
+        android:id="@+id/slide_picture"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no"
+        android:scaleType="centerCrop" />
+</FrameLayout>

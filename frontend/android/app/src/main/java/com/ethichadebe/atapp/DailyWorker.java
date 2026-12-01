@@ -33,27 +33,29 @@ public class DailyWorker extends Worker {
     public Result doWork() {
         Context context = getApplicationContext();
         if (BuildConfig.API_BASE.isEmpty()) return Result.success(); // built without a server
-        Today today;
+        WidgetSet set;
         try {
-            today = Today.refresh(context, BuildConfig.API_BASE);
+            set = WidgetSet.refresh(context, BuildConfig.API_BASE);
         } catch (Exception e) {
             return getRunAttemptCount() < 3 ? Result.retry() : Result.failure();
         }
         ArtWidget.updateAll(context);
-        if (today != null && getInputData().getBoolean(NOTIFY, false)) notify(context, today);
+        if (!set.slides.isEmpty() && getInputData().getBoolean(NOTIFY, false)) notify(context, set.date, set.slides.get(0));
         return Result.success();
     }
 
-    /** Once per day: the morning run may repeat, the notification doesn't. */
-    private static void notify(Context context, Today today) {
+    /** The art of the day, once per day: the morning run may repeat, the notification doesn't. */
+    private static void notify(Context context, String date, WidgetSet.Slide today) {
         SharedPreferences prefs = context.getSharedPreferences("atapp.notified", Context.MODE_PRIVATE);
-        if (today.date.equals(prefs.getString("date", null))) return;
+        if (date.equals(prefs.getString("date", null))) return;
         if (Build.VERSION.SDK_INT >= 33
             && ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
             return;
         }
         createChannel(context);
-        Intent open = new Intent(context, MainActivity.class).setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        Intent open = new Intent(context, MainActivity.class)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP)
+            .putExtra(MainActivity.EXTRA_OBJECT_ID, today.objectId);
         PendingIntent tap = PendingIntent.getActivity(context, 0, open, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
         String text = today.artist.isEmpty() ? today.title : today.title + " · " + today.artist;
         NotificationCompat.Builder n = new NotificationCompat.Builder(context, CHANNEL)
@@ -63,12 +65,12 @@ public class DailyWorker extends Worker {
             .setContentIntent(tap)
             .setAutoCancel(true)
             .setPriority(NotificationCompat.PRIORITY_DEFAULT);
-        Bitmap picture = ArtWidget.loadScaled(today.image, 1024);
+        Bitmap picture = ArtWidget.loadScaled(today.picture, 1024);
         if (picture != null) {
             n.setLargeIcon(picture).setStyle(new NotificationCompat.BigPictureStyle().bigPicture(picture).bigLargeIcon((Bitmap) null).setSummaryText(text));
         }
         NotificationManagerCompat.from(context).notify(NOTIFICATION_ID, n.build());
-        prefs.edit().putString("date", today.date).apply();
+        prefs.edit().putString("date", date).apply();
     }
 
     static void createChannel(Context context) {

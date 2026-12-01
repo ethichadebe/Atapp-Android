@@ -1,6 +1,7 @@
 package com.ethichadebe.atapp;
 
 import android.Manifest;
+import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.os.Build;
@@ -15,6 +16,9 @@ import com.getcapacitor.BridgeActivity;
  */
 public class MainActivity extends BridgeActivity {
 
+    /** Set by the widget's slides and the notification: the artwork to open on. */
+    static final String EXTRA_OBJECT_ID = "com.ethichadebe.atapp.OBJECT_ID";
+
     @Override
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(AtappPlugin.class);
@@ -23,6 +27,28 @@ public class MainActivity extends BridgeActivity {
         Daily.schedule(this);
         Daily.refreshNow(this);
         askForNotificationsOnce();
+        openArtFrom(getIntent());
+    }
+
+    /** The app was already open: a widget or notification tap arrives here. */
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        openArtFrom(intent);
+    }
+
+    /**
+     * Keep the tapped artwork until the React app takes it (AtappPlugin
+     * takeOpenArt), and tell the page there's one waiting. The page also asks
+     * when it starts and whenever the app comes back, so a tap is never lost
+     * to timing: a cold start, a page still loading, a paused WebView.
+     */
+    private void openArtFrom(Intent intent) {
+        int objectId = intent == null ? -1 : intent.getIntExtra(EXTRA_OBJECT_ID, -1);
+        if (objectId <= 0) return;
+        intent.removeExtra(EXTRA_OBJECT_ID);
+        AtappPlugin.keepOpenArt(this, objectId);
+        if (getBridge() != null) getBridge().triggerWindowJSEvent("atappopenart");
     }
 
     @Override

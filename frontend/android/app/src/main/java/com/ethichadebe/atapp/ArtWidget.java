@@ -8,16 +8,17 @@ import android.content.Context;
 import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
-import android.view.View;
+import android.net.Uri;
+import android.os.Build;
 import android.widget.RemoteViews;
 import java.io.File;
 
-/** The home-screen widget: today's art of the day, its title and artist. Tap to open. */
+/**
+ * The home-screen widget: a slideshow of today's 10, square, each framed in its
+ * own colour, crossfading from one to the next. Tap to open the app on the
+ * artwork showing. The slides come from ArtSlidesService.
+ */
 public class ArtWidget extends AppWidgetProvider {
-
-    // A widget's picture travels to the launcher in a binder call, which has a
-    // size limit; keep it small.
-    private static final int MAX_PICTURE = 720;
 
     @Override
     public void onUpdate(Context context, AppWidgetManager manager, int[] ids) {
@@ -25,28 +26,32 @@ public class ArtWidget extends AppWidgetProvider {
         Daily.refreshNow(context);
     }
 
+    /** After a new set is fetched: redraw every widget and reload its slides. */
     static void updateAll(Context context) {
         AppWidgetManager manager = AppWidgetManager.getInstance(context);
-        render(context, manager, manager.getAppWidgetIds(new ComponentName(context, ArtWidget.class)));
+        int[] ids = manager.getAppWidgetIds(new ComponentName(context, ArtWidget.class));
+        render(context, manager, ids);
+        manager.notifyAppWidgetViewDataChanged(ids, R.id.widget_flipper);
     }
 
     private static void render(Context context, AppWidgetManager manager, int[] ids) {
-        if (ids.length == 0) return;
-        Today today = Today.saved(context);
-        RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_art);
-        Bitmap picture = today == null ? null : loadScaled(today.image, MAX_PICTURE);
-        if (picture != null) {
-            views.setImageViewBitmap(R.id.widget_picture, picture);
-            views.setViewVisibility(R.id.widget_picture, View.VISIBLE);
-        } else {
-            views.setViewVisibility(R.id.widget_picture, View.GONE);
+        for (int id : ids) {
+            RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_art);
+            Intent slides = new Intent(context, ArtSlidesService.class).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id);
+            // Distinct per widget, so each gets its own slides.
+            slides.setData(Uri.parse(slides.toUri(Intent.URI_INTENT_SCHEME)));
+            views.setRemoteAdapter(R.id.widget_flipper, slides);
+            views.setEmptyView(R.id.widget_flipper, R.id.widget_empty);
+
+            Intent open = new Intent(context, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+            // Each slide fills in its artwork, so the template must be mutable.
+            int mutable = Build.VERSION.SDK_INT >= 31 ? PendingIntent.FLAG_MUTABLE : 0;
+            views.setPendingIntentTemplate(R.id.widget_flipper,
+                PendingIntent.getActivity(context, 2, open, mutable | PendingIntent.FLAG_UPDATE_CURRENT));
+            views.setOnClickPendingIntent(R.id.widget_empty,
+                PendingIntent.getActivity(context, 3, open, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));
+            manager.updateAppWidget(id, views);
         }
-        views.setTextViewText(R.id.widget_title, today == null ? context.getString(R.string.widget_loading) : today.title);
-        views.setTextViewText(R.id.widget_artist, today == null ? "" : today.artist);
-        Intent open = new Intent(context, MainActivity.class).setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
-        views.setOnClickPendingIntent(R.id.widget_root,
-            PendingIntent.getActivity(context, 1, open, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));
-        manager.updateAppWidget(ids, views);
     }
 
     /** The picture at most `max` px on its long side, or null. */
@@ -59,6 +64,9 @@ public class ArtWidget extends AppWidgetProvider {
         if (longest <= 0) return null;
         BitmapFactory.Options opts = new BitmapFactory.Options();
         opts.inSampleSize = Math.max(1, Integer.highestOneBit(longest / max));
+        // Half the memory of full colour, and no visible difference at widget size:
+        // the launcher holds the slideshow's slides.
+        opts.inPreferredConfig = Bitmap.Config.RGB_565;
         Bitmap b = BitmapFactory.decodeFile(file.getPath(), opts);
         if (b == null) return null;
         float scale = Math.min(1f, (float) max / Math.max(b.getWidth(), b.getHeight()));
